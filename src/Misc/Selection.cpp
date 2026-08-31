@@ -7,6 +7,14 @@
 #include <HouseClass.h>
 #include <Unsorted.h>
 
+namespace
+{
+	static constexpr DWORD kSelectableLimit = 4096;
+	static_assert(sizeof(TacticalSelectableStruct) == 12);
+
+	static TacticalSelectableStruct Selectables[kSelectableLimit];
+}
+
 class ExtSelection
 {
 public:
@@ -22,12 +30,12 @@ public:
 
 		inline TacticalSelectableStruct* begin()
 		{
-			return &Unsorted::TacticalSelectables[0];
+			return &Selectables[0];
 		}
 
 		inline TacticalSelectableStruct* end()
 		{
-			return &Unsorted::TacticalSelectables[size()];
+			return &Selectables[size()];
 		}
 	} Array {};
 
@@ -146,8 +154,24 @@ public:
 	}
 };
 
+DEFINE_PATCH_TYPED(DWORD, 0x006D9E5D, kSelectableLimit)
+DEFINE_PATCH_TYPED(DWORD, 0x006D9EF8, kSelectableLimit)
+DEFINE_PATCH_TYPED(DWORD, 0x006D9E91, reinterpret_cast<DWORD>(&Selectables[0]))
+DEFINE_PATCH_TYPED(DWORD, 0x006D9EB2, reinterpret_cast<DWORD>(&Selectables[0]) + 4)
+DEFINE_PATCH_TYPED(DWORD, 0x006D9EB9, reinterpret_cast<DWORD>(&Selectables[0]) + 8)
+DEFINE_PATCH_TYPED(DWORD, 0x006D9F35, reinterpret_cast<DWORD>(&Selectables[0]))
+DEFINE_PATCH_TYPED(DWORD, 0x006D9F56, reinterpret_cast<DWORD>(&Selectables[0]) + 4)
+DEFINE_PATCH_TYPED(DWORD, 0x006D9F5E, reinterpret_cast<DWORD>(&Selectables[0]) + 8)
+DEFINE_PATCH_TYPED(DWORD, 0x006DA0E0, reinterpret_cast<DWORD>(&Selectables[0]))
+DEFINE_PATCH_TYPED(DWORD, 0x006DA3CB, reinterpret_cast<DWORD>(&Selectables[0]) + 4)
+DEFINE_PATCH_TYPED(DWORD, 0x006DA565, reinterpret_cast<DWORD>(&Selectables[0]))
+DEFINE_PATCH_TYPED(DWORD, 0x006DA577, reinterpret_cast<DWORD>(&Selectables[0]) + sizeof(Selectables))
+DEFINE_PATCH_TYPED(DWORD, 0x006DA5FF, reinterpret_cast<DWORD>(&Selectables[0]))
+DEFINE_PATCH_TYPED(DWORD, 0x006DC43A, reinterpret_cast<DWORD>(&Selectables[0]))
+
 // Replace single call
 DEFINE_JUMP(CALL, 0x4ABCEB, GET_OFFSET(ExtSelection::Tactical_MakeFilteredSelection))
 
 // Replace vanilla function. For in case another module tries to call the vanilla function at offset
 DEFINE_JUMP(LJMP, 0x6D9FF0, GET_OFFSET(ExtSelection::Tactical_MakeFilteredSelection))
+
